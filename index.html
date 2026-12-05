@@ -292,9 +292,27 @@ const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, 
 function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 const b64texto = t => b64(new TextEncoder().encode(t));
 const dataABytes = u => { const b = atob(u.split(",")[1] || ""); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
-const normUrl = u => { u = (u || "").trim(); if (!u) return ""; return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u; };
+/* limpia enlaces pegados con formato: [texto](url), <url>, comillas, punto final, texto antes del enlace */
+function limpiarUrl(u) {
+  u = String(u || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+  const md = u.match(/\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/);
+  if (md) u = /^([a-z][a-z0-9+.-]*:|www\.)/i.test(md[2]) || /^[^\s/]+\.[a-z]{2,}/i.test(md[2]) ? md[2] : md[1];
+  u = u.replace(/^[<"'`(\[]+/, "").replace(/[>"'`]+$/, "");
+  const tm = u.match(/tel:\s*([+\d(][\d\s().-]*)/i);
+  if (tm) return "tel:" + tm[1].replace(/[^\d+]/g, "");
+  const m = u.match(/(https?:\/\/|mailto:|tel:|sms:|whatsapp:|viber:)[^\s<>"']+/i);
+  if (m) u = m[0];
+  for (let k = 0; k < 5; k++) {
+    const antes = u;
+    u = u.replace(/[.,;:!?\]]+$/, "");
+    if (u.endsWith(")") && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) u = u.slice(0, -1);
+    if (u === antes) break;
+  }
+  return u.trim();
+}
+const normUrl = u => { u = limpiarUrl(u); if (!u) return ""; return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u.replace(/^\/+/, ""); };
 const digitos = t => String(t || "").replace(/\D/g, "");
-const waLink = (num, msg) => "https://wa.me/" + digitos(num) + (msg ? "?text=" + encodeURIComponent(msg) : "");
+const waLink = (num, msg) => /^https?:\/\//i.test(limpiarUrl(num)) ? limpiarUrl(num) : "https://wa.me/" + digitos(num) + (msg ? "?text=" + encodeURIComponent(msg) : "");
 
 /* ===================== iconos (genericos, propios) ===================== */
 const ICON = {
@@ -353,7 +371,7 @@ const REDES = [
 ];
 const RED = Object.fromEntries(REDES.map(r => [r[0], { id: r[0], n: r[1], c: r[2], i: r[3], ph: r[4] }]));
 function urlRed(id, v) {
-  v = (v || "").trim();
+  v = limpiarUrl(v);
   if (id === "whatsapp" && !/^https?:/i.test(v)) return waLink(v);
   if (id === "email" && !/^mailto:/i.test(v)) return "mailto:" + v;
   if (id === "telefono" && !/^tel:/i.test(v)) return "tel:" + v.replace(/[^\d+]/g, "");
