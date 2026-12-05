@@ -1,0 +1,20 @@
+{
+ "app": "qr-studio",
+ "v": 1,
+ "id": "2026-12-05-mensajes-romell",
+ "correcciones": [
+  {
+   "contiene": [
+    "wa.me",
+    "2212800811"
+   ],
+   "url": "https://wa.me/5212212800811?text=Hola%20Romell%20Textil%2C%20escane%C3%A9%20su%20c%C3%B3digo%20QR%20y%20me%20interesa%20cotizar%20uniformes%20o%20prendas%20por%20volumen.%20%C2%BFMe%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F"
+  },
+  {
+   "contiene": [
+    "mailto:administracion@romelltextil.com"
+   ],
+   "url": "mailto:administracion@romelltextil.com?subject=Cotizaci%C3%B3n%20-%20contacto%20desde%20c%C3%B3digo%20QR%20Romell%20Textil"
+  }
+ ]
+}
